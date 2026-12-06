@@ -63,3 +63,63 @@ def login_user(request):
 # Create a `add_review` view to submit a review
 # def add_review(request):
 # ...
+
+
+# User registration
+import json
+from django.contrib.auth import login
+from django.contrib.auth.models import User
+from django.http import JsonResponse
+from django.views.decorators.csrf import csrf_exempt
+from django.core.validators import validate_email
+from django.core.exceptions import ValidationError
+from django.contrib.auth.password_validation import validate_password
+from django.db import IntegrityError
+
+@csrf_exempt
+def registration(request):
+    if request.method != "POST":
+        return JsonResponse({"message": "POST required"}, status=405)
+
+    try:
+        data = json.loads(request.body)
+
+        username = data["userName"].strip()
+        first_name = data["firstName"].strip()
+        last_name = data["lastName"].strip()
+        email = data["email"].strip()
+        password = data["password"]
+
+        if not all([username, first_name, last_name, email, password]):
+            return JsonResponse(
+                {"message": "All fields are required"}, status=400
+            )
+
+        if User.objects.filter(username=username).exists():
+            return JsonResponse(
+                {"message": "Username already exists"}, status=400
+            )
+
+        validate_email(email)
+        validate_password(password)
+
+        user = User.objects.create_user(
+            username=username,
+            first_name=first_name,
+            last_name=last_name,
+            email=email,
+            password=password
+        )
+
+        login(request, user)
+
+        return JsonResponse({
+            "userName": username,
+            "status": "Authenticated"
+        })
+
+    except (ValueError, KeyError, TypeError, AttributeError,
+            ValidationError, IntegrityError):
+        return JsonResponse(
+            {"message": "Invalid registration details"}, status=400
+        )

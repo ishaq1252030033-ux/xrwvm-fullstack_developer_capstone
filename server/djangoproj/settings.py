@@ -140,3 +140,7 @@ STATICFILES_DIRS = []
 # Frontend template and static file configuration
 TEMPLATES[0]['DIRS'] = [BASE_DIR / 'frontend' / 'static']
 STATICFILES_DIRS = [BASE_DIR / 'frontend' / 'static']
+
+# React production build paths
+TEMPLATES[0]['DIRS'] += [BASE_DIR / 'frontend' / 'build']
+STATICFILES_DIRS += [BASE_DIR / 'frontend' / 'build' / 'static']
