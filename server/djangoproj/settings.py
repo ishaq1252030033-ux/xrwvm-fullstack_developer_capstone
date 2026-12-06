@@ -136,3 +136,7 @@ DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
 STATICFILES_DIRS = []
 
+
+# Frontend template and static file configuration
+TEMPLATES[0]['DIRS'] = [BASE_DIR / 'frontend' / 'static']
+STATICFILES_DIRS = [BASE_DIR / 'frontend' / 'static']
